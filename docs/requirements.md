@@ -427,3 +427,163 @@ so that I can investigate and resolve customer issues.
 - Given I open the payment  
   When its details load  
   Then I see its full history, including every state change
+
+### US-21: Account Blocking and Unblocking
+
+**Covers:** FR-21 | **Priority:** Should
+
+A support employee can block and unblock an account when necessary.
+
+**Acceptance Criteria:**
+- Support employees can block a customer account.
+- Support employees can unblock a previously blocked account.
+- Blocked accounts cannot perform payments.
+- The system reflects the account's blocking status.
+
+
+### US-22: Payment Notifications
+
+**Covers:** FR-22 | **Priority:** Must
+
+A customer receives an SMS and a push message on payment completion and failure.
+
+**Acceptance Criteria:**
+- The customer receives an SMS notification when a payment is completed.
+- The customer receives a push notification when a payment is completed.
+- The customer receives an SMS notification when a payment fails.
+- The customer receives a push notification when a payment fails.
+
+
+### US-23: Notification Retry
+
+**Covers:** FR-23 | **Priority:** Should
+
+Failed notifications are retried 3 times and then marked as undelivered.
+
+**Acceptance Criteria:**
+- Failed notifications are retried up to 3 times.
+- If the notification still fails after 3 retries, it is marked as undelivered.
+- The notification status reflects whether delivery succeeded or failed.
+
+
+### US-24: Configuration Management
+
+**Covers:** FR-24 | **Priority:** Should
+
+An admin can edit fee and limit values without redeploying the system.
+
+**Acceptance Criteria:**
+- Admins can edit service fee values.
+- Admins can edit payment limit values.
+- Updated configuration values are applied without redeploying the system.
+- Changes to fee and limit values are reflected in subsequent payments.
+
+
+### US-25: Audit Log
+
+**Covers:** FR-25 | **Priority:** Must
+
+Every money movement and admin action is written to an audit log.
+
+**Acceptance Criteria:**
+- Every money movement is recorded in the audit log.
+- Every admin action is recorded in the audit log.
+- Audit records include who performed the action.
+- Audit records include when the action occurred.
+- Audit records include why the action occurred.
+
+## Non-Functional Requirements 
+
+
+### NFR-1: Correctness
+
+**Covers:** Correctness | **Target:** Zero double charges and zero negative balances in the concurrency and duplicate tests.
+
+The system must prevent duplicate charges and negative wallet balances when duplicate or concurrent payment requests are processed.
+
+- Duplicate payment requests must not result in more than one charge.
+- Concurrent payment requests must not cause the wallet balance to become negative.
+
+**Measurement:**
+- Automated duplicate-payment tests verify that repeated requests result in only one charge.
+- Automated concurrency tests verify that the wallet balance never becomes negative.
+- Both test scenarios must pass.
+
+
+### NFR-2: Performance
+
+**Covers:** Performance | **Target:** 100 payments per second sustained for 1 minute against mock billers.
+
+The system must be able to process 100 payments per second continuously for 1 minute when using mock billers.
+
+- The system processes 100 payments per second.
+- The system sustains this rate for 1 minute.
+- The performance test uses mock billers.
+
+**Measurement:**
+- A load test is executed against mock billers.
+- The test runs at 100 payments per second for 60 seconds.
+- The test results show whether the target was achieved.
+
+
+### NFR-3: Resilience
+
+**Covers:** Resilience | **Target:** A biller outage does not stop payments to other billers.
+
+The system must continue processing payments to other billers when one biller is unavailable.
+
+- An unavailable biller does not prevent payments to other billers.
+- Payments to available billers continue to work during the outage.
+
+**Measurement:**
+- One mock biller is made unavailable.
+- Payments to the unavailable biller are tested.
+- Payments to other billers are tested to verify that they continue to work.
+
+
+### NFR-4: Modifiability
+
+**Covers:** Modifiability | **Target:** Adding a biller touches only the Biller Integration module and configuration.
+
+The system must allow a new biller to be added without modifying unrelated modules.
+
+- Adding a new biller requires changes only to the Biller Integration module and configuration.
+- Unrelated modules remain unchanged when adding a new biller.
+
+**Measurement:**
+- The code changes required to add a new biller are reviewed.
+- The changes must be limited to the Biller Integration module and configuration.
+
+
+### NFR-5: Auditability
+
+**Covers:** Auditability | **Target:** 100% of money movements have an audit record with who, when and why.
+
+The system must record every money movement in the audit log with the required information.
+
+- Every money movement has an audit record.
+- Each audit record includes who performed the action.
+- Each audit record includes when the action occurred.
+- Each audit record includes why the action occurred.
+
+**Measurement:**
+- Audit records are checked against money movements.
+- The audit log must contain records for 100% of money movements.
+- Every record must contain who, when and why.
+
+
+### NFR-6: Testability
+
+**Covers:** Testability | **Target:** At least 70% line coverage on domain logic, measured in CI.
+
+The system's domain logic must be testable through automated tests.
+
+- The domain logic has automated tests.
+- Line coverage for domain logic is at least 70%.
+- Coverage is measured in CI.
+
+**Measurement:**
+- Automated tests are executed in CI.
+- A line coverage report is generated.
+- Domain logic coverage must be at least 70%.
+
