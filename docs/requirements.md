@@ -1,3 +1,16 @@
+## Problem Summary
+
+**PayLink** is a backend system designed to enable customers and agents to pay the bills of electricity, water, mobile and internet from a digital wallet.
+
+--- 
+## Stakeholders
+* **A customer**: a person who want to pay the bill
+* **Agents**: a merchant who is paying instead of peaople for payments made at the agent's terminal
+* **An admin**: the person who manages the billers and services
+* **A biller**: a company that issues bills and receives payments
+* **A support employee**: a support team member responsible for handling customer inquiries, reviewing payment histories, auditing logs, and blocking or unblocking accounts
+* **Engineering team**: the software developers of the system
+---
 ## User Stories
 
 ### US-01: Customer Registration
