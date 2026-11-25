@@ -590,3 +590,47 @@ so that I can verify the system's behavior and detect defects through automated 
 
 ---
 
+
+## AI Asked Questions / Ambiguity List 
+
+
+**Question / Ambiguity:**
+- Should account blocking prevent all account activities or only payment-related operations?
+
+**Decision:**
+- Account blocking was defined to prevent payment operations while allowing authorized support employees to manage account status.
+
+---
+
+**Question / Ambiguity:**
+- The initial description of notification retries did not clearly define how many attempts should be made or what status should be assigned after repeated failures.
+
+**Decision:**
+- The requirement was clarified to allow up to three retry attempts, after which the notification is marked as undelivered.
+
+---
+
+**Question / Ambiguity:**
+- Should customers receive notifications for successful payments only, or for failed payments as well?
+
+**Decision:**
+- Notifications were defined to cover both successful and failed payments through SMS and push notifications.
+
+---
+
+**Question / Ambiguity:**
+- The configuration requirement initially lacked clarity regarding whether fee and limit changes would require redeployment.
+
+**Decision:**
+- Administrators were defined as able to modify fee and limit values without requiring system redeployment.
+
+---
+
+**Question / Ambiguity:**
+- The audit logging description initially focused on financial transactions and did not clearly specify whether administrative actions were also included.
+
+**Decision:**
+- The audit log was defined to cover both money movements and administrative actions, including the responsible user, timestamp, and relevant action details.
+
+---
+
