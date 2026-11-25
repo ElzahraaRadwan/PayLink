@@ -178,6 +178,15 @@ so that I can settle my utilities without leaving the app.
 - Given the biller confirms the payment  
   When the payment is Completed  
   Then the held 352.50 EGP becomes a final charge and PayLink's fee income is credited
+- Given I attempt to pay a bill  
+  When the total amount exceeds my daily limit or single-payment limit  
+  Then the payment is Rejected with a clear reason (see US-18 for limits)
+- Given a biller refuses the payment  
+  When the failure is confirmed  
+  Then the payment becomes Failed and the hold is released (see US-12 for refunds)
+- Given my payment times out or becomes Unknown  
+  When the system is waiting for confirmation  
+  Then I am told the payment is being processed, and the money stays held (see US-13 for retries)
 
 ---
 
@@ -322,6 +331,9 @@ so that I can pay electricity, water and mobile bills from one wallet.
 - Given each biller uses its own format, error codes and speed  
   When I pay a bill with any of them  
   Then the payment is processed in that biller's own format and the rest of the system is unaffected
+- Given I pay an AquaCo water bill  
+  When the payment amount exceeds the bill amount  
+  Then AquaCo rejects it with an error code, and the payment becomes Failed and the hold is released (covers Hard Case #3)
 
 ---
 
