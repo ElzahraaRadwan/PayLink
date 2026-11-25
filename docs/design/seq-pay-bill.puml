@@ -1,0 +1,62 @@
+@startuml
+title PayLink - Sequence Diagram: Pay a Bill
+
+actor Customer
+participant "PaymentService" as PS
+participant "FeeService" as Fee
+participant "FraudService" as Fraud
+participant "WalletService" as WS
+participant "BillerAdapter" as Biller
+participant "NotificationService" as Notif
+
+Customer -> PS : payBill(idempotencyKey, billerId, meterNo, amount)
+activate PS
+
+PS -> PS : checkIdempotency(idempotencyKey)
+PS -> Fee : calculateFee(billerId, amount)
+activate Fee
+Fee --> PS : feeAmount (e.g., 2.50 EGP)
+deactivate Fee
+
+PS -> Fraud : checkLimitsAndVelocity(customerId, totalAmount)
+activate Fraud
+Fraud --> PS : checksPassed
+deactivate Fraud
+
+PS -> WS : holdFunds(walletId, totalAmount)
+activate WS
+WS -> WS : createLedgerEntry(HOLD)
+WS --> PS : fundsHeld (State = FundsHeld)
+deactivate WS
+
+PS -> Biller : sendPayment(paymentRef, meterNo, amount)
+activate Biller
+note right of PS : State = SentToBiller
+
+alt Biller Confirms (< 10s)
+    Biller --> PS : Confirmed
+    PS -> WS : commitHold(walletId, totalAmount)
+    activate WS
+    WS -> WS : createLedgerEntry(DEBIT & FEE)
+    WS --> PS : committed (State = Completed)
+    deactivate WS
+    PS -> Notif : sendReceipt(SMS & Push)
+    PS --> Customer : Payment Completed
+else Biller Refuses
+    Biller --> PS : Refused(errorCode)
+    PS -> WS : releaseHold(walletId, totalAmount)
+    activate WS
+    WS -> WS : createLedgerEntry(RELEASE)
+    WS --> PS : refunded (State = Refunded)
+    deactivate WS
+    PS -> Notif : sendFailureAlert(reason)
+    PS --> Customer : Payment Failed & Refunded
+else Timeout (> 10s)
+    Biller --> PS : Timeout
+    deactivate Biller
+    note right of PS : State = Unknown (Funds stay held)
+    PS --> Customer : Payment Processing (Pending)
+end
+
+deactivate PS
+@enduml

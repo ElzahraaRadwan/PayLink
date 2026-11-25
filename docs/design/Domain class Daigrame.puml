@@ -1,0 +1,77 @@
+@startuml
+title PayLink - Domain Class Diagram
+
+class User {
+  - id: UUID
+  - fullName: String
+  - phoneNumber: String
+  - role: UserRole
+  - verificationLevel: VerificationLevel
+  - isBlocked: Boolean
+  + canPay(amount: Decimal): Boolean
+}
+
+class Wallet {
+  - id: UUID
+  - currency: String
+  + getAvailableBalance(): Decimal
+  + getHeldBalance(): Decimal
+  + holdFunds(amount: Decimal): Boolean
+  + releaseHold(amount: Decimal): void
+  + commitHold(amount: Decimal): void
+}
+
+class LedgerEntry {
+  - id: UUID
+  - amount: Decimal
+  - entryType: EntryType
+  - balanceCategory: BalanceCategory
+  - createdAt: DateTime
+}
+
+class Payment {
+  - id: UUID
+  - idempotencyKey: String
+  - billReference: String
+  - billAmount: Decimal
+  - feeAmount: Decimal
+  - commissionAmount: Decimal
+  - status: PaymentStatus
+  - createdAt: DateTime
+  + transitionTo(newState: PaymentStatus): void
+}
+
+class Biller {
+  - id: UUID
+  - name: String
+  - category: String
+  - protocolType: String
+  - minAmount: Decimal
+  - maxAmount: Decimal
+  - isActive: Boolean
+}
+
+class Notification {
+  - id: UUID
+  - channel: String
+  - message: String
+  - status: String
+  - retryCount: Integer
+}
+
+class AuditLog {
+  - id: UUID
+  - actorId: UUID
+  - action: String
+  - reason: String
+  - timestamp: DateTime
+}
+
+User "1" -- "1" Wallet : owns >
+Wallet "1" -- "0..*" LedgerEntry : records >
+User "1" -- "0..*" Payment : initiates >
+Biller "1" -- "0..*" Payment : receives >
+Payment "1" -- "0..*" Notification : triggers >
+Payment "1" -- "1..*" LedgerEntry : generates >
+User "1" -- "0..*" AuditLog : audited in >
+@enduml
