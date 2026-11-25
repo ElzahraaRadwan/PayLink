@@ -1,0 +1,119 @@
+@startuml
+title PayLink - Entity Relationship (ER) Diagram (10 Tables)
+
+entity "users" as users {
+  * id : UUID <<PK>>
+  --
+  * full_name : VARCHAR
+  * phone : VARCHAR <<UK>>
+  * role : VARCHAR
+  * verification_level : VARCHAR
+  * is_blocked : BOOLEAN
+  * created_at : TIMESTAMP
+}
+
+entity "wallets" as wallets {
+  * id : UUID <<PK>>
+  --
+  * user_id : UUID <<FK>>
+  * currency : VARCHAR
+  * updated_at : TIMESTAMP
+}
+
+entity "ledger_entries" as ledger {
+  * id : UUID <<PK>>
+  --
+  * wallet_id : UUID <<FK>>
+  * payment_id : UUID <<FK>>
+  * amount : DECIMAL(12,2)
+  * entry_type : VARCHAR
+  * created_at : TIMESTAMP
+}
+
+entity "billers" as billers {
+  * id : UUID <<PK>>
+  --
+  * name : VARCHAR
+  * category : VARCHAR
+  * protocol : VARCHAR
+  * is_active : BOOLEAN
+}
+
+entity "biller_services" as services {
+  * id : UUID <<PK>>
+  --
+  * biller_id : UUID <<FK>>
+  * service_name : VARCHAR
+  * required_fields : JSON
+  * min_amount : DECIMAL(10,2)
+  * max_amount : DECIMAL(10,2)
+}
+
+entity "fee_rules" as fees {
+  * id : UUID <<PK>>
+  --
+  * biller_id : UUID <<FK>>
+  * fee_type : VARCHAR
+  * fixed_amount : DECIMAL(10,2)
+  * percentage : DECIMAL(5,2)
+  * promo_start : TIMESTAMP
+  * promo_end : TIMESTAMP
+}
+
+entity "payments" as payments {
+  * id : UUID <<PK>>
+  --
+  * idempotency_key : VARCHAR <<UK>>
+  * user_id : UUID <<FK>>
+  * agent_id : UUID <<FK>>
+  * service_id : UUID <<FK>>
+  * bill_reference : VARCHAR
+  * bill_amount : DECIMAL(12,2)
+  * fee_amount : DECIMAL(10,2)
+  * commission_amount : DECIMAL(10,2)
+  * status : VARCHAR
+  * created_at : TIMESTAMP
+}
+
+entity "notifications" as notifs {
+  * id : UUID <<PK>>
+  --
+  * payment_id : UUID <<FK>>
+  * channel : VARCHAR
+  * status : VARCHAR
+  * retry_count : INT
+  * created_at : TIMESTAMP
+}
+
+entity "audit_logs" as audit {
+  * id : UUID <<PK>>
+  --
+  * actor_id : UUID <<FK>>
+  * action : VARCHAR
+  * entity_name : VARCHAR
+  * entity_id : UUID
+  * reason : TEXT
+  * created_at : TIMESTAMP
+}
+
+entity "reconciliation_reports" as recon {
+  * id : UUID <<PK>>
+  --
+  * biller_id : UUID <<FK>>
+  * settlement_date : DATE
+  * matched_count : INT
+  * discrepancy_count : INT
+  * report_details : JSON
+}
+
+users -- wallets
+wallets ||--o{ ledger
+users ||--o{ payments
+billers ||--o{ services
+billers ||--o{ fees
+services ||--o{ payments
+payments ||--o{ ledger
+payments ||--o{ notifs
+users ||--o{ audit
+billers ||--o{ recon
+@enduml

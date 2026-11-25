@@ -1,0 +1,38 @@
+@startuml
+title PayLink - Sequence Diagram: Refund a Failed Payment
+
+participant "BillerAdapter / Reconciliation" as Source
+participant "PaymentService" as PS
+participant "WalletService" as WS
+participant "AuditService" as Audit
+participant "NotificationService" as Notif
+actor Customer
+
+Source -> PS : notifyPaymentFailed(paymentId, failureReason)
+activate PS
+
+PS -> PS : verifyStateIsFailedOrUnknown(paymentId)
+PS -> PS : transitionState(Failed)
+
+PS -> WS : releaseHold(walletId, totalAmount, paymentId)
+activate WS
+WS -> WS : insertLedgerEntry(type=RELEASE_HOLD, amount=totalAmount)
+WS -> WS : moveFromHeldToAvailable(totalAmount)
+WS --> PS : holdReleased
+deactivate WS
+
+PS -> PS : transitionState(Refunded)
+
+PS -> Audit : logMoneyMovement(paymentId, "REFUND_RELEASE", failureReason)
+activate Audit
+Audit --> PS : logged
+deactivate Audit
+
+PS -> Notif : sendRefundNotification(customerId, totalAmount, failureReason)
+activate Notif
+Notif -> Customer : SMS & Push ("Payment failed, amount returned to wallet")
+Notif --> PS : sent
+deactivate Notif
+
+deactivate PS
+@enduml

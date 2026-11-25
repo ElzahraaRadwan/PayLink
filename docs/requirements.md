@@ -452,3 +452,153 @@ so that I can investigate and resolve customer issues.
 - Given I open the payment  
   When its details load  
   Then I see its full history, including every state change
+
+---
+
+### US-21: Account Blocking and Unblocking
+**Covers:** FR-21 | **Priority:** Should
+
+As a support employee,  
+I want to block and unblock customer accounts,  
+so that I can prevent blocked accounts from performing payments when necessary.
+
+**Acceptance Criteria:**
+- Given I am an authorized support employee  
+  When I block a customer account  
+  Then the account status is updated to "Blocked"
+- Given a customer account is blocked  
+  When the customer attempts to perform a payment  
+  Then the payment is rejected
+- Given a customer account is blocked  
+  When I unblock the account  
+  Then the account status is updated to "Active"
+
+---
+
+### US-22: Payment Notifications
+**Covers:** FR-22 | **Priority:** Must
+
+As a customer,  
+I want to receive SMS and push notifications when a payment is completed or fails,  
+so that I can stay informed about the status of my payments.
+
+**Acceptance Criteria:**
+- Given I have completed a payment successfully  
+  When the payment is processed  
+  Then I receive an SMS notification and a push notification
+- Given I have initiated a payment  
+  When the payment fails  
+  Then I receive an SMS notification and a push notification
+
+---
+
+### US-23: Notification Retry
+**Covers:** FR-23 | **Priority:** Should
+
+As a system administrator,  
+I want failed notifications to be retried up to 3 times and marked as undelivered if all retries fail,  
+so that notification delivery failures can be handled and tracked.
+
+**Acceptance Criteria:**
+- Given a notification delivery attempt has failed  
+  When the system retries delivering the notification  
+  Then the system retries the delivery up to 3 times
+- Given a notification has failed after 3 retry attempts  
+  When the system finishes the retry process  
+  Then the notification status is marked as "Undelivered"
+
+---
+
+### US-24: Configuration Management
+**Covers:** FR-24 | **Priority:** Should
+
+As an admin,  
+I want to edit fee and limit values without redeploying the system,  
+so that I can adjust payment configurations when needed without interrupting the system.
+
+**Acceptance Criteria:**
+- Given I am an authorized admin  
+  When I update a service fee value  
+  Then the updated fee is saved and applied without redeploying the system
+- Given I am an authorized admin  
+  When I update a payment limit value  
+  Then the updated limit is saved and applied without redeploying the system
+
+---
+
+### US-25: Audit Log
+**Covers:** FR-25 | **Priority:** Must
+
+As an admin,  
+I want every money movement and administrative action to be recorded in an audit log,  
+so that actions can be traced, reviewed, and investigated when necessary.
+
+**Acceptance Criteria:**
+- Given a money movement occurs in the system  
+  When the money movement is processed  
+  Then the system records it in the audit log including who performed it, when it occurred, and why it occurred
+- Given I perform an administrative action  
+  When the action is executed  
+  Then the system records it in the audit log including who performed it, when it occurred, and why it occurred
+
+
+---
+
+
+## Non-Functional Requirements 
+
+
+### NFR-01: Correctness
+**Covers:** Correctness | **Target:** Zero double charges and zero negative balances in the concurrency and duplicate tests.
+
+As a customer,  
+I want my payments to be processed correctly without duplicate charges or negative wallet balances,  
+so that I can use my wallet safely and trust the payment system.
+
+---
+
+### NFR-02: Performance
+**Covers:** Performance | **Target:** 100 payments per second sustained for 1 minute against mock billers.
+
+As a customer,  
+I want the system to process payments efficiently at a rate of 100 payments per second,  
+so that I can complete my payments without unnecessary delays even when the system is under load.
+
+---
+
+### NFR-03: Resilience
+**Covers:** Resilience | **Target:** A biller outage does not stop payments to other billers.
+
+As a customer,  
+I want to be able to pay available billers even when another biller is unavailable,  
+so that I can continue using the payment service without being affected by unrelated biller outages.
+
+---
+
+### NFR-04: Modifiability
+**Covers:** Modifiability | **Target:** Adding a biller touches only the Biller Integration module and configuration.
+
+As a developer,  
+I want to add new billers by modifying only the Biller Integration module and configuration,  
+so that I can extend the system without changing unrelated modules.
+
+---
+
+### NFR-05: Auditability
+**Covers:** Auditability | **Target:** 100% of money movements have an audit record with who, when and why.
+
+As an auditor,  
+I want every money movement to have a complete audit record containing who performed it, when it occurred, and why it occurred,  
+so that I can trace and review all money movements in the system.
+
+---
+
+### NFR-06: Testability
+**Covers:** Testability | **Target:** At least 70% line coverage on domain logic, measured in CI.
+
+As a developer,  
+I want the domain logic to be covered by automated tests with at least 70% line coverage,  
+so that I can verify the system's behavior and detect defects through automated testing.
+
+---
+
