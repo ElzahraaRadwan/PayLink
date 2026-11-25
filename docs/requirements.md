@@ -591,46 +591,23 @@ so that I can verify the system's behavior and detect defects through automated 
 ---
 
 
-## AI Asked Questions / Ambiguity List 
+## Ambiguities and Decisions
 
+The following ambiguities were found while writing and reviewing our user stories. Each one is recorded with its source in the Brief, the decision we made, its status, and the user story it relates to.
 
-**Question / Ambiguity:**
-- Should account blocking prevent all account activities or only payment-related operations?
-
-**Decision:**
-- Account blocking was defined to prevent payment operations while allowing authorized support employees to manage account status.
-
----
-
-**Question / Ambiguity:**
-- The initial description of notification retries did not clearly define how many attempts should be made or what status should be assigned after repeated failures.
-
-**Decision:**
-- The requirement was clarified to allow up to three retry attempts, after which the notification is marked as undelivered.
-
----
-
-**Question / Ambiguity:**
-- Should customers receive notifications for successful payments only, or for failed payments as well?
-
-**Decision:**
-- Notifications were defined to cover both successful and failed payments through SMS and push notifications.
-
----
-
-**Question / Ambiguity:**
-- The configuration requirement initially lacked clarity regarding whether fee and limit changes would require redeployment.
-
-**Decision:**
-- Administrators were defined as able to modify fee and limit values without requiring system redeployment.
-
----
-
-**Question / Ambiguity:**
-- The audit logging description initially focused on financial transactions and did not clearly specify whether administrative actions were also included.
-
-**Decision:**
-- The audit log was defined to cover both money movements and administrative actions, including the responsible user, timestamp, and relevant action details.
-
----
-
+| # | Ambiguity / Question | Source in Brief | Decision Made | Status | Related US |
+|---|---|---|---|---|---|
+| A1 | While TopUpNet has replied "accepted" but the callback has not arrived yet, which payment state should the payment be in? The life cycle (2.5) has no "Accepted" state. | Section 2.4 + Section 2.5 | The payment stays in **SentToBiller** until the callback arrives. If the callback does not arrive within the live-biller timeout (10 s), the payment moves to **Unknown** and follows the retry rules. | Open | US-14 |
+| A2 | When an agent earns commission (40% of the service fee), which balance of the agent's wallet is credited — available or held? | Section 2.6 (Agent commission) | The commission is credited to the agent's **availableBalance** at the moment the payment becomes **Completed**, and a ledger entry is created. | Open | US-17 |
+| A3 | The promotion says "the fee is 0 for one chosen biller (configurable start and end dates)". Who chooses the biller, and where is it configured? | Section 2.6 (Promotion) | The **admin** chooses the biller and the start/end dates through configuration (FR-24). The choice is stored as a biller ID plus a date range. | Open | US-16 |
+| A4 | Hard Case #7 says "the nightly settlement file lists a payment PayLink has as Failed" — which FR owns this? | Section 2.7 (Hard Case #7) + FR-26 | This belongs to **FR-26 (Reconciliation)**, not to the payment stories. It is **deferred** to the reconciliation story. | Deferred | FR-26 |
+| A5 | Should account blocking prevent all account activities or only payment-related operations? | FR-21 | Blocking prevents **payment operations only**; authorized support employees can still manage account status and view history. | Open | US-21 |
+| A6 | The Brief says notifications are retried 3 times, but does not define the **interval** between retries, nor whether **push notifications** follow the same rule as SMS/email. | Section 2.6 (Notification retry) | Retries use **exponential backoff** (1 min, 5 min, 15 min). Push notifications follow the same 3-retry rule. | Open | US-23 |
+| A7 | FR-22 says notifications are sent on completion and on failure, but the Brief does not say whether a payment in **Unknown** state triggers a notification, nor what content a failure notification should contain. | FR-22 + Section 2.5 | On Unknown, the customer gets a "being processed" notification. On failure, the notification includes the biller's reason (e.g., "AquaCo refused: amount exceeds bill"). | Open | US-22 |
+| A8 | FR-24 says admins can edit fees/limits without redeploying, but the Brief does not define whether changes apply **immediately** to in-flight payments, whether config is **versioned**, or which role can edit it. | FR-24 + Section 2.6 | Changes apply immediately to **new** payments only (in-flight payments keep the quoted fee). Config is versioned with an audit trail. Only the **admin** role can edit. | Open | US-24 |
+| A9 | FR-25 says every money movement and admin action is logged with "who, when, and why", but the Brief does not define the **retention period**, whether **support actions** are logged, or the **format of the "why" field**. | FR-25 + NFR-05 | Audit logs are retained indefinitely (Phase 1). Support search actions are logged. The "why" field is a free-text reason plus a reason code. | Open | US-25 |
+| A10 | The correctness target mentions zero double charges and zero negative balances, but it is unclear whether these conditions should be tested individually or together under concurrent payment requests. | Section 3.3 (Correctness) | Both conditions should be verified through concurrent payment and duplicate-request tests to ensure that neither double charges nor negative balances occur. | Open | NFR-01 |
+| A11 | Should the performance target of 100 payments per second be measured using real billers or simulated biller responses? | Section 3.3 (Performance) | The performance test should use mock billers to measure the system's ability to sustain 100 payments per second for one minute without depending on external services. | Open | NFR-02 |
+| A12 | The resilience requirement states that a biller outage should not affect other billers, but it does not explicitly clarify how the system should isolate failures between biller integrations. | Section 3.3 (Resilience) | Biller integrations should be isolated so that the unavailability of one biller does not prevent payments from being processed through other available billers. | Open | NFR-03 |
+| A13 | The initial interpretation of the modifiability target could allow changes to multiple modules when adding a new biller, rather than limiting changes to the Biller Integration module and configuration. | Section 3.3 (Modifiability) | Adding a new biller should require modifications only to the Biller Integration module and configuration, without changing unrelated modules. | Open | NFR-04 |
+| A14 | The auditability target specifies that every money movement must have a record containing who, when, and why, but the initial description did not clearly distinguish the required audit information from general application logs. | Section 3.3 (Auditability) | Audit records should explicitly capture the responsible user, timestamp, and reason for every money movement, independently of ordinary application logs. | Open | NFR-05 |
