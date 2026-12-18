@@ -187,6 +187,7 @@ class PaymentService:
             commission = self._fees.commission(payment.fee)
             self._wallet.credit_commission(payment.agent_id, commission, payment.reference)
             payment.commission_amount = commission
+            self._audit.record(payment.agent_id, "AGENT_COMMISSION", payment.reference, f"Commission {commission} EGP", self._clock())
         payment.complete(self._clock())
         self._payments.save(payment)
         self._bus.publish(PaymentCompleted(payment.reference, payment.customer_id, payment.total))
