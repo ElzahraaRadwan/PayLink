@@ -127,8 +127,8 @@ class PaymentService:
 
         # Step 5: hold the money before the biller is called (FR-12)
         if not self._wallet.hold_funds(payment.customer_id, payment.total, payment.reference):
-            self._audit.record(payment.agent_id or payment.customer_id, "HOLD_FUNDS", payment.reference, f"Held {payment.total} EGP", self._clock())
             return self._reject(payment, "Insufficient balance")
+        self._audit.record(payment.agent_id or payment.customer_id, "HOLD_FUNDS", payment.reference, f"Held {payment.total} EGP", self._clock())
         payment.funds_held(self._clock())
         payment.send_to_biller(self._clock())
         self._payments.save(payment)
