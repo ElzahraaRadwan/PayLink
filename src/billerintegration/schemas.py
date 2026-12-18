@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 from enum import Enum
 from typing import Any
@@ -55,7 +55,7 @@ class BillPaymentResult(BaseModel):
     biller_tx_ref: str | None = None
     error_code: str | None = None
     error_message: str | None = None
-    processed_at: datetime = Field(default_factory=datetime.utcnow)
+    processed_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class BillerCallbackPayload(BaseModel):
