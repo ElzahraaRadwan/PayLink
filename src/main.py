@@ -1,4 +1,5 @@
 from decimal import Decimal
+
 from fastapi import FastAPI
 
 from src.payment_processing.account_blocks import AccountBlockService

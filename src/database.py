@@ -3,7 +3,6 @@ from pathlib import Path
 from sqlalchemy import create_engine, inspect
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 DATABASE_URL = f"sqlite:///{BASE_DIR / 'paylink.db'}"

@@ -245,26 +245,25 @@
 
 
 
-import pytest
-from decimal import Decimal
 from concurrent.futures import ThreadPoolExecutor
+from decimal import Decimal
 from threading import Barrier
 
+import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from src.database import Base
-from src.accountswallet.models import Wallet
 from src.accountswallet.account_service import register_user
+from src.accountswallet.models import Wallet
 from src.accountswallet.wallet_service import (
-    get_wallet_balance,
-    top_up,
-    hold_funds,
-    release_hold,
     commit_hold,
     credit_commission,
+    get_wallet_balance,
+    hold_funds,
+    release_hold,
+    top_up,
 )
-
+from src.database import Base
 
 # =========================================================
 # Test Database Setup

@@ -38,9 +38,9 @@ def register_user(
     try:
         return repository.create_user(db, user, wallet)
 
-    except IntegrityError:
+    except IntegrityError as exc:
         db.rollback()
-        raise ValueError("This phone number is already registered.")
+        raise ValueError("This phone number is already registered.") from exc
 
     except Exception:
         db.rollback()

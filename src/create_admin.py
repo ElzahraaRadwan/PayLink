@@ -3,10 +3,10 @@ from uuid import uuid4
 
 from sqlalchemy.orm import Session
 
-from .database import SessionLocal, create_database
 from .accountswallet.models import User, Wallet
 from .accountswallet.repository import get_user_by_phone
 from .accountswallet.security import hash_password
+from .database import SessionLocal, create_database
 
 
 def main():

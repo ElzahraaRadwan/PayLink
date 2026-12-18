@@ -1,35 +1,21 @@
-from decimal import Decimal
 
-from fastapi import (
-    APIRouter,
-    Depends,
-    HTTPException,
-    status
-)
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-
-from . import (
-    account_service,
-    wallet_service,
-    repository,
-    auth_service
-)
-
+from . import account_service, auth_service, repository, wallet_service
 from .auth import get_current_user, require_roles
 from .models import User
 from .schemas import (
-    UserCreate,
-    UserResponse,
+    LedgerEntryResponse,
     LoginRequest,
     TokenResponse,
     TopUpRequest,
+    UserCreate,
+    UserResponse,
     WalletBalanceResponse,
-    LedgerEntryResponse
 )
 from .security import create_access_token
-
 
 router = APIRouter(
     tags=["Accounts, Wallets and Authentication"]
@@ -97,7 +83,7 @@ def create_account(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(error)
-        )
+        ) from error
 
 
 # -------------------------
@@ -136,7 +122,7 @@ def get_account(
         return account_service.get_account(db, user_id)
 
     except ValueError as error:
-        raise HTTPException(status_code=404, detail=str(error))
+        raise HTTPException(status_code=404, detail=str(error)) from error
 
 
 # -------------------------
@@ -158,7 +144,7 @@ def verify_account(
         return account_service.upgrade_verification(db, user_id)
 
     except ValueError as error:
-        raise HTTPException(status_code=404, detail=str(error))
+        raise HTTPException(status_code=404, detail=str(error)) from error
 
 
 @router.post(
@@ -176,7 +162,7 @@ def block_account(
         return account_service.block_account(db, user_id)
 
     except ValueError as error:
-        raise HTTPException(status_code=404, detail=str(error))
+        raise HTTPException(status_code=404, detail=str(error)) from error
 
 
 @router.post(
@@ -194,7 +180,7 @@ def unblock_account(
         return account_service.unblock_account(db, user_id)
 
     except ValueError as error:
-        raise HTTPException(status_code=404, detail=str(error))
+        raise HTTPException(status_code=404, detail=str(error)) from error
 
 
 # -------------------------
@@ -220,7 +206,7 @@ def get_balance(
         return wallet_service.get_wallet_balance(db, user_id)
 
     except ValueError as error:
-        raise HTTPException(status_code=404, detail=str(error))
+        raise HTTPException(status_code=404, detail=str(error)) from error
 
 
 @router.get(
@@ -244,7 +230,7 @@ def get_transactions(
         return repository.get_wallet_entries(db, wallet.id)
 
     except ValueError as error:
-        raise HTTPException(status_code=404, detail=str(error))
+        raise HTTPException(status_code=404, detail=str(error)) from error
 
 
 @router.post(
@@ -272,4 +258,4 @@ def top_up_wallet(
         )
 
     except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
+        raise HTTPException(status_code=400, detail=str(error)) from error

@@ -1,9 +1,8 @@
-from datetime import datetime, timedelta, timezone
 import os
+from datetime import datetime, timedelta, timezone
 
 import jwt
 from pwdlib import PasswordHash
-
 
 SECRET_KEY = os.getenv(
     "PAYLINK_SECRET_KEY",

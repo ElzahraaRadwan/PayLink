@@ -1,13 +1,12 @@
+import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
-import jwt
 
 from ..database import get_db
-from .models import User
 from . import repository
+from .models import User
 from .security import decode_access_token
-
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -33,8 +32,8 @@ def get_current_user(
         if not user_id:
             raise unauthorized
 
-    except (jwt.InvalidTokenError, TypeError, ValueError):
-        raise unauthorized
+    except (jwt.InvalidTokenError, TypeError, ValueError) as exc:
+        raise unauthorized from exc
 
     user = repository.get_user_by_id(db, user_id)
 
