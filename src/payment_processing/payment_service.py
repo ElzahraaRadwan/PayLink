@@ -29,7 +29,6 @@ from .ports import (
     WalletPort,
 )
 from .repository import InMemoryAuditLog, InMemoryBlockRepository, InMemoryPaymentRepository
-from .repository import InMemoryBlockRepository, InMemoryPaymentRepository
 from .retry import RetryScheduler
 
 logger = logging.getLogger(__name__)
@@ -154,6 +153,7 @@ class PaymentService:
     def _reject(self, payment: Payment, reason: str) -> PaymentResult:
         payment.reject(reason, self._clock())
         self._payments.save(payment)
+        self._audit.record(payment.agent_id or payment.customer_id, "PAYMENT_REJECTED", payment.reference, reason, self._clock())
         return PaymentResult(payment.reference, payment.status, f"Payment rejected: {reason}")
 
     def _time_out(self, payment: Payment, reason: Optional[str] = None) -> PaymentResult:
