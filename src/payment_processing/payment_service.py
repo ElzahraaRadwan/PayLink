@@ -4,6 +4,7 @@ Order of work for one payment:
   create (Initiated) -> fraud checks -> hold funds (FundsHeld) -> call biller (SentToBiller)
   -> Completed | Failed -> Refunded | Unknown (re-queried later)
 """
+
 from __future__ import annotations
 
 import logging
@@ -128,7 +129,12 @@ class PaymentService:
         if not self._wallet.hold_funds(payment.customer_id, payment.total, payment.reference):
             return self._reject(payment, "Insufficient balance")
         self._audit.record(
-            payment.agent_id or payment.customer_id, "HOLD_FUNDS", payment.reference, f"Held {payment.total} EGP", self._clock())
+            payment.agent_id or payment.customer_id,
+            "HOLD_FUNDS",
+            payment.reference,
+            f"Held {payment.total} EGP",
+            self._clock(),
+        )
         payment.funds_held(self._clock())
         payment.send_to_biller(self._clock())
         self._payments.save(payment)
@@ -155,7 +161,12 @@ class PaymentService:
         payment.reject(reason, self._clock())
         self._payments.save(payment)
         self._audit.record(
-            payment.agent_id or payment.customer_id, "PAYMENT_REJECTED", payment.reference, reason, self._clock())
+            payment.agent_id or payment.customer_id,
+            "PAYMENT_REJECTED",
+            payment.reference,
+            reason,
+            self._clock(),
+        )
         return PaymentResult(payment.reference, payment.status, f"Payment rejected: {reason}")
 
     def _time_out(self, payment: Payment, reason: Optional[str] = None) -> PaymentResult:
@@ -185,13 +196,23 @@ class PaymentService:
         # Money first: if the wallet call fails the payment stays open and is retried later.
         self._wallet.commit_hold(payment.customer_id, payment.total, payment.reference, payment.fee)
         self._audit.record(
-            payment.agent_id or payment.customer_id, "COMMIT_HOLD", payment.reference, f"Committed {payment.total} EGP", self._clock())
+            payment.agent_id or payment.customer_id,
+            "COMMIT_HOLD",
+            payment.reference,
+            f"Committed {payment.total} EGP",
+            self._clock(),
+        )
         if payment.agent_id:
             commission = self._fees.commission(payment.fee)
             self._wallet.credit_commission(payment.agent_id, commission, payment.reference)
             payment.commission_amount = commission
             self._audit.record(
-                payment.agent_id, "AGENT_COMMISSION", payment.reference, f"Commission {commission} EGP", self._clock())
+                payment.agent_id,
+                "AGENT_COMMISSION",
+                payment.reference,
+                f"Commission {commission} EGP",
+                self._clock(),
+            )
         payment.complete(self._clock())
         self._payments.save(payment)
         self._bus.publish(PaymentCompleted(payment.reference, payment.customer_id, payment.total))
@@ -201,12 +222,15 @@ class PaymentService:
         payment.fail(reason, self._clock())  # Failed: the hold is still in place
         self._wallet.release_hold(payment.customer_id, payment.total, payment.reference)
         self._audit.record(
-            payment.agent_id or payment.customer_id, "RELEASE_HOLD", payment.reference, f"Refunded {payment.total} EGP: {reason}", self._clock())
+            payment.agent_id or payment.customer_id,
+            "RELEASE_HOLD",
+            payment.reference,
+            f"Refunded {payment.total} EGP: {reason}",
+            self._clock(),
+        )
         payment.refund(self._clock())  # Refunded: the hold went back to the wallet
         self._payments.save(payment)
-        self._bus.publish(
-            PaymentFailed(payment.reference, payment.customer_id, payment.total, reason)
-        )
+        self._bus.publish(PaymentFailed(payment.reference, payment.customer_id, payment.total, reason))
         return PaymentResult(
             payment.reference,
             payment.status,

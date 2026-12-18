@@ -8,7 +8,6 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 
-from django.contrib.admin import actions
 import pytest
 
 from src.payment_processing.config import PaymentConfig
