@@ -180,6 +180,7 @@ class System:
             payments=self.payments,
             blocks=self.blocks,
             bus=self.bus,
+            audit=self.audit,
             config=lambda: self.config,
             clock=self.clock,
         )
