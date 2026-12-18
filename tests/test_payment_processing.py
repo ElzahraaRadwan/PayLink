@@ -604,3 +604,10 @@ def test_audit_log_records_money_movements() -> None:
     actions = [entry.action for entry in sys.audit.entries]
     assert "HOLD_FUNDS" in actions
     assert "COMMIT_HOLD" in actions
+
+def test_audit_log_records_agent_commission() -> None:
+    sys = System()
+    sys.fund("cust-1", "500.00")
+    res = sys.pay("100.00", customer="cust-1", agent="agent-7", key="audit-agent-1")
+    assert res.status == PaymentStatus.COMPLETED
+    assert any(e.action == "AGENT_COMMISSION" and e.actor == "agent-7" for e in sys.audit.entries)
