@@ -1,0 +1,12 @@
+{
+  "min_payment": "5.00",
+  "max_payment": "10000.00",
+  "daily_limit_basic": "5000.00",
+  "daily_limit_verified": "30000.00",
+  "velocity_max_payments": 5,
+  "velocity_window_seconds": 60,
+  "block_duration_seconds": 600,
+  "biller_timeout_seconds": 10,
+  "retry_delays_seconds": [60, 300, 900],
+  "notification_retry_delays_seconds": [60, 300, 900]
+}
