@@ -18,6 +18,7 @@ class PaymentStatus(str, Enum):
     SUCCESS = "success"
     PENDING = "pending"   
     FAILED = "failed"     
+    UNKNOWN = "unknown"
 
 class BillInquiryRequest(BaseModel):
     biller_code: BillerCode

@@ -87,9 +87,9 @@ class ElectroCoV1Adapter(BaseBillerAdapter):
             return BillPaymentResult(
                 biller_code=self.biller_code,
                 idempotency_key=request.idempotency_key,
-                status=PaymentStatus.FAILED,
+                status=PaymentStatus.UNKNOWN,
                 error_code="BILLER_TIMEOUT",
-                error_message="ElectroCo v1 payment request timed out",
+                error_message="ElectroCo v1 payment request timed out; status unknown",
             )
         except httpx.HTTPError as exc:
             return BillPaymentResult(
