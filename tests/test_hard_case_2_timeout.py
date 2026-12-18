@@ -1,6 +1,6 @@
 from decimal import Decimal
+
 import httpx
-import pytest
 
 from src.billerintegration.adapters.electroco_v1 import ElectroCoV1Adapter
 from src.billerintegration.schemas import BillerCode, BillPaymentRequest, PaymentStatus

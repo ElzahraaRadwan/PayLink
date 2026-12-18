@@ -38,7 +38,7 @@ class ElectroCoV1Adapter(BaseBillerAdapter):
             response = self._client.post(url, json=payload)
             response.raise_for_status()
             data: dict[str, Any] = response.json()
-        except httpx.TimeoutException as exc:
+        except httpx.TimeoutException:
             return BillInquiryResult(
                 biller_code=self.biller_code,
                 subscriber_ref=request.subscriber_ref,

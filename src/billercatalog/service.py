@@ -1,4 +1,4 @@
-from .schemas import BillerCategory, BillerCatalogResponse, BillerProfile
+from .schemas import BillerCatalogResponse, BillerCategory, BillerProfile
 
 
 class UnknownBillerError(LookupError):

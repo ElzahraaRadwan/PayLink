@@ -43,7 +43,11 @@ class BillPaymentRequest(BaseModel):
     bill_reference: str | None = None
     amount: Decimal = Field(..., gt=0, description="The amount in the system's standard unit (e.g., EGP)")
     currency: str = "EGP"
-    idempotency_key: str = Field(..., min_length=1, description="A unique identifier to prevent duplicate payments")
+    idempotency_key: str = Field(
+        ...,
+        min_length=1,
+        description="A unique identifier to prevent duplicate payments",
+    )
     callback_url: str | None = Field(default=None, description="Required for asynchronous operations")
     metadata: dict[str, Any] = Field(default_factory=dict)
 

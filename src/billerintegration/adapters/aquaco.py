@@ -1,6 +1,6 @@
+import xml.etree.ElementTree as ET
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
-import xml.etree.ElementTree as ET
 
 import httpx
 

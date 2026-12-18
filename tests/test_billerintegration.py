@@ -1,6 +1,8 @@
 from decimal import Decimal
+
 import httpx
 import pytest
+from pydantic import ValidationError
 
 from src.billerintegration.adapters.aquaco import AquaCoAdapter
 from src.billerintegration.adapters.electroco_v1 import ElectroCoV1Adapter
@@ -32,7 +34,7 @@ def test_schemas_decimal_and_validation() -> None:
     assert isinstance(req.amount, Decimal)
     assert req.amount == Decimal("125.50")
 
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         BillPaymentRequest(
             biller_code=BillerCode.ELECTROCO_V1,
             subscriber_ref="MTR-100",

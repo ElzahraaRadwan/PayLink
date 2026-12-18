@@ -7,9 +7,20 @@ from src.billercatalog.service import BillerCatalogService, InactiveBillerError,
 def test_get_and_list_active_billers() -> None:
     catalog = BillerCatalogService(
         [
-            BillerProfile(code="electroco_v1", name="ElectroCo v1", category=BillerCategory.ELECTRICITY, is_active=True),
+            BillerProfile(
+                code="electroco_v1",
+                name="ElectroCo v1",
+                category=BillerCategory.ELECTRICITY,
+                is_active=True,
+            ),
             BillerProfile(code="aquaco", name="AquaCo", category=BillerCategory.WATER, is_active=False),
-            BillerProfile(code="topupnet", name="TopUpNet", category=BillerCategory.MOBILE_TOPUP, is_active=True, is_async=True),
+            BillerProfile(
+                code="topupnet",
+                name="TopUpNet",
+                category=BillerCategory.MOBILE_TOPUP,
+                is_active=True,
+                is_async=True,
+            ),
         ]
     )
 

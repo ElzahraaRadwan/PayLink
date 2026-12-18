@@ -1,4 +1,5 @@
 from decimal import Decimal
+
 import pytest
 
 from src.feescommissions.schemas import FeeCalculationRequest, FeeRule, FeeType
