@@ -611,3 +611,10 @@ def test_audit_log_records_agent_commission() -> None:
     res = sys.pay("100.00", customer="cust-1", agent="agent-7", key="audit-agent-1")
     assert res.status == PaymentStatus.COMPLETED
     assert any(e.action == "AGENT_COMMISSION" and e.actor == "agent-7" for e in sys.audit.entries)
+
+def test_audit_log_records_rejected_payment() -> None:
+    sys = System()
+    sys.fund("cust-1", "10.00")
+    res = sys.pay("100.00", customer="cust-1", key="audit-reject-1")
+    assert res.status == PaymentStatus.REJECTED
+    assert any(e.action == "PAYMENT_REJECTED" for e in sys.audit.entries)
