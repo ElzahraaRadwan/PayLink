@@ -1,4 +1,5 @@
 from decimal import Decimal
+from threading import Lock
 from uuid import uuid4
 
 from sqlalchemy.orm import Session
@@ -6,7 +7,13 @@ from sqlalchemy.orm import Session
 from . import repository
 from .models import LedgerEntry
 
+_WALLET_LOCKS: dict[str, Lock] = {}
+_LOCKS_GUARD = Lock()
 
+def _get_wallet_lock(wallet_id: str) -> Lock:
+    with _LOCKS_GUARD:
+        return _WALLET_LOCKS.setdefault(wallet_id, Lock())
+    
 def get_wallet(db: Session, user_id: str):
     wallet = repository.get_wallet_by_user_id(db, user_id)
 
@@ -76,27 +83,29 @@ def hold_funds(
     db: Session,
     user_id: str,
     amount: Decimal,
-    payment_id: str | None = None
+    payment_id: str | None = None,
 ):
     if amount <= 0:
         raise ValueError("Amount must be greater than zero.")
 
     wallet = get_wallet(db, user_id)
 
-    available, _ = calculate_balances(db, wallet.id)
+    with _get_wallet_lock(wallet.id):
+        db.expire_all()
+        available, _ = calculate_balances(db, wallet.id)
 
-    if available < amount:
-        raise ValueError("Insufficient available balance.")
+        if available < amount:
+            raise ValueError("Insufficient available balance.")
 
-    entry = LedgerEntry(
-        id=str(uuid4()),
-        wallet_id=wallet.id,
-        payment_id=payment_id,
-        amount=amount,
-        entry_type="HOLD"
-    )
+        entry = LedgerEntry(
+            id=str(uuid4()),
+            wallet_id=wallet.id,
+            payment_id=payment_id,
+            amount=amount,
+            entry_type="HOLD",
+        )
 
-    return repository.add_ledger_entry(db, entry)
+        return repository.add_ledger_entry(db, entry)
 
 
 def release_hold(
